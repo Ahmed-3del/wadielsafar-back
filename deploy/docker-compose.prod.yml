@@ -24,6 +24,9 @@ x-django: &django
     # Bind-mounted (not named volumes) so host nginx can serve them directly.
     - ${DATA_DIR:-/srv/wadielsafar}/media:/app/media
     - ${DATA_DIR:-/srv/wadielsafar}/staticfiles:/app/staticfiles
+    # Documents customers attach to enquiries (passport scans). Never under
+    # media/: host nginx serves that directory publicly, and must not see this.
+    - ${DATA_DIR:-/srv/wadielsafar}/private_media:/app/private_media
   logging:
     driver: json-file
     options: { max-size: "10m", max-file: "5" }

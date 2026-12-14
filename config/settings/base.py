@@ -126,6 +126,14 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Documents customers attach to an enquiry (passport scans and the like).
+# Outside MEDIA_ROOT so that nginx, which serves all of /media/ publicly, can
+# never reach them; see apps/inquiries/storage.py.
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
+# CPU threads one passport reading may use (apps/inquiries/services/
+# passport_reader.py). Kept low so OCR in the Celery worker leaves the web
+# workers room on a small server.
+PASSPORT_OCR_THREADS = env.int("PASSPORT_OCR_THREADS", default=2)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

@@ -2,9 +2,15 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from apps.destinations.models import Destination
-from apps.inquiries.models import Inquiry
+from apps.inquiries.models import AttachmentKindChoices, Inquiry
+from apps.inquiries.serializers.attachment import (
+    AttachmentUploadField,
+    InquiryAttachmentSerializer,
+)
 from apps.services.models import Service
 from common.validators import DATE_ORDER_RULES, parse_iso_date
+
+ATTACHMENT_FIELD_PREFIX = "attachment_"
 
 
 class InquiryCreateSerializer(serializers.ModelSerializer):
@@ -40,6 +46,18 @@ class InquiryCreateSerializer(serializers.ModelSerializer):
     MAX_DETAIL_KEYS = 25
     MAX_VALUE_LENGTH = 500
 
+    def get_fields(self):
+        # One optional upload per document kind, `attachment_passport` and so
+        # on. Sent as multipart alongside the other fields, so a request and
+        # its documents are saved together or not at all. A JSON body simply
+        # carries none.
+        fields = super().get_fields()
+        for kind in AttachmentKindChoices:
+            fields[f"{ATTACHMENT_FIELD_PREFIX}{kind.value}"] = AttachmentUploadField(
+                required=False, write_only=True
+            )
+        return fields
+
     def validate_travel_date(self, value):
         """A trip that starts before today is a typo, not a lead."""
         if value and value < timezone.localdate():
@@ -67,6 +85,18 @@ class InquiryCreateSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     {"details": f"'{end_key}' cannot be before '{start_key}'."}
                 )
+
+        # Gathered into one list for InquiryService, which stores them with
+        # the inquiry; the model has no `attachment_*` fields to receive them.
+        attachments = []
+        for kind in AttachmentKindChoices:
+            value = attrs.pop(f"{ATTACHMENT_FIELD_PREFIX}{kind.value}", None)
+            if value is not None:
+                upload, content_type = value
+                attachments.append(
+                    {"kind": kind.value, "file": upload, "content_type": content_type}
+                )
+        attrs["attachments"] = attachments
         return attrs
 
     def validate_details(self, value):
@@ -90,6 +120,7 @@ class InquirySerializer(serializers.ModelSerializer):
     # Named, not just referenced: the Inquiries list would otherwise show a
     # number where an agent needs to read "Travel Insurance".
     service_name = serializers.CharField(source="service.name_en", read_only=True, default="")
+    attachments = InquiryAttachmentSerializer(many=True, read_only=True)
 
     class Meta:
         model = Inquiry
@@ -107,6 +138,7 @@ class InquirySerializer(serializers.ModelSerializer):
             "status",
             "source",
             "details",
+            "attachments",
             "created_at",
             "updated_at",
         )

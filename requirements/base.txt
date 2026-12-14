@@ -13,3 +13,11 @@ Pillow==12.3.0
 # Reads and writes the .xlsx the panel's bulk import uses. Pure Python, so it
 # needs no build tools in the image.
 openpyxl==3.1.5
+# Reads the text of passports customers attach, on our own server (no paid
+# API, nothing sent out). RapidOCR runs PaddleOCR's models, which ship inside
+# its wheel, through ONNX Runtime; it pulls in opencv-python-headless and
+# numpy. pypdfium2 draws a PDF's first page for it. All CPU, all manylinux
+# wheels. Loaded on first use only, by whichever process reads a passport.
+rapidocr==3.10.1
+onnxruntime==1.32.0
+pypdfium2==5.15.2
