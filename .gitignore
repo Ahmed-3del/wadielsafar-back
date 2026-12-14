@@ -17,6 +17,7 @@ staticfiles/
 # Leading slash anchors this to the upload directory at the backend root;
 # without it, it also matched apps/media and excluded the app's source.
 /media/
+/private_media/
 
 .pytest_cache/
 .coverage

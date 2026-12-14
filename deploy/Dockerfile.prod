@@ -20,14 +20,19 @@ RUN apt-get update \
 
 COPY requirements/ requirements/
 RUN pip install -r requirements/production.txt
+# The passport reader's native parts (OpenCV, ONNX Runtime, PDFium) load
+# shared libraries. Import them here so a library missing from the slim base
+# image fails the build, not the first passport a customer sends.
+RUN python -c "import cv2, onnxruntime, pypdfium2, rapidocr"
 
 COPY . .
 
-# Fixed uid/gid: media/ and staticfiles/ are bind-mounted from the host, and
-# deploy.sh chowns those host directories to this same id so writes line up.
+# Fixed uid/gid: media/, private_media/ and staticfiles/ are bind-mounted from
+# the host, and deploy.sh chowns those host directories to this same id so
+# writes line up.
 RUN groupadd -g 10001 app \
     && useradd -u 10001 -g 10001 -m -s /usr/sbin/nologin app \
-    && mkdir -p /app/media /app/staticfiles \
+    && mkdir -p /app/media /app/private_media /app/staticfiles \
     && chown -R app:app /app
 
 COPY deploy/entrypoint.sh /usr/local/bin/entrypoint.sh

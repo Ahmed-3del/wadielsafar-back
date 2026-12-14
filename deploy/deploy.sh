@@ -178,13 +178,18 @@ validate_env() {
 }
 
 ensure_data_dirs() {
-    $SUDO mkdir -p "$DATA_DIR/media" "$DATA_DIR/staticfiles" "$DATA_DIR/backups"
-    $SUDO chown -R "${APP_UID}:${APP_GID}" "$DATA_DIR/media" "$DATA_DIR/staticfiles"
+    $SUDO mkdir -p "$DATA_DIR/media" "$DATA_DIR/private_media" "$DATA_DIR/staticfiles" \
+        "$DATA_DIR/backups"
+    $SUDO chown -R "${APP_UID}:${APP_GID}" "$DATA_DIR/media" "$DATA_DIR/private_media" \
+        "$DATA_DIR/staticfiles"
     # nginx serves media/ and staticfiles/ as www-data, so they need o+rx.
     # Deliberately not applied to backups/ — database dumps stay owner-only.
     $SUDO chmod a+rX "$DATA_DIR"
     $SUDO chmod -R a+rX "$DATA_DIR/media" "$DATA_DIR/staticfiles"
     $SUDO chmod 750 "$DATA_DIR/backups"
+    # Customers' passport scans and licences. Not readable by nginx or anyone
+    # else on the host: staff download them through the API, signed in.
+    $SUDO chmod 750 "$DATA_DIR/private_media"
     ok "data directories ready under $DATA_DIR"
 }
 
@@ -669,7 +674,10 @@ cmd_backup() {
     if [ "${BACKUP_MEDIA:-false}" = "true" ]; then
         local mfile="${DATA_DIR}/backups/media-${stamp}.tar.gz"
         log "archiving uploaded media to ${mfile}"
-        $SUDO tar -czf "$mfile" -C "$DATA_DIR" media
+        # private_media/ holds customers' documents, so the archive is
+        # owner-only, as the database dumps are.
+        $SUDO tar -czf "$mfile" -C "$DATA_DIR" media private_media
+        $SUDO chmod 640 "$mfile"
         ok "media archive written"
     fi
 

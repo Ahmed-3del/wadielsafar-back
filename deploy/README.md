@@ -324,5 +324,23 @@ useless for a dead server — copy them off-box:
   See the comment in [config/urls.py](../config/urls.py). nginx serves those
   files directly, so keep any new `add_header` out of that location block.
 - **The container runs as uid 10001.** `deploy.sh` chowns the bind-mounted
-  `media/` and `staticfiles/` directories to match; if you move `DATA_DIR` by
-  hand, chown it too or uploads start failing.
+  `media/`, `private_media/` and `staticfiles/` directories to match; if you
+  move `DATA_DIR` by hand, chown it too or uploads start failing.
+- **`private_media/` is never served by nginx.** It holds the documents
+  customers attach to a request (passport scans, driving licences, personal
+  photos). It sits beside `media/`, not inside it, so no nginx location can
+  reach it, and it is mode 750. Staff download these files through
+  `GET /api/v1/inquiries/<id>/attachments/<attachment_id>/`, signed in as
+  sales staff. `BACKUP_MEDIA=true` archives it with `media/`; the archive is
+  owner-only.
+- **Passports are read on this server, in the Celery worker.** When a passport
+  is attached, the worker reads its machine-readable zone with RapidOCR (free,
+  Apache-2.0; the models ship inside the pip package, so nothing is downloaded
+  or sent anywhere) and stores the name, number, dates and nationality on the
+  attachment for the panel. It reads text only and does not check that a
+  passport is genuine. Each worker process that has read a passport keeps the
+  models loaded, about 250 MB, so `CELERY_CONCURRENCY=2` means up to about
+  500 MB more on the worker. One reading takes about 3 seconds on
+  `PASSPORT_OCR_THREADS` cores (default 2). A worker that is down leaves new
+  passports "pending"; the panel's **Read now** button reads them again, and
+  falls back to reading in the web process if the queue is unreachable.
