@@ -39,6 +39,19 @@ class ServiceIconChoices(models.TextChoices):
     BOOK = "book", "Book (study)"
     MOSQUE = "mosque", "Mosque (Umrah)"
 
+    # The illustrated set the client supplied for the home page's service strip
+    # (navy line art with gold accents on a pale round ground). Separate keys
+    # rather than new art for the old ones, so a tile already using "car" keeps
+    # the look it has until someone chooses the new one.
+    CAR_RENTAL = "car-rental", "Car rental (illustrated)"
+    AIRPORT_TRANSFER = "airport-transfer", "Airport transfer (illustrated)"
+    INTERNATIONAL_LICENCE = "international-licence", "International licence (illustrated)"
+    TRAVEL_INSURANCE = "travel-insurance", "Travel insurance (illustrated)"
+    SIM_INTERNET = "sim-internet", "SIM and internet (illustrated)"
+    ACTIVITIES_TOURS = "activities-tours", "Activities and tours (illustrated)"
+    INSTANT_VISA = "instant-visa", "Instant visa (illustrated)"
+    FREE_CONSULTATION = "free-consultation", "Free consultation (illustrated)"
+
 
 class Service(TimeStampedModel):
     name_ar = models.CharField(max_length=120)
