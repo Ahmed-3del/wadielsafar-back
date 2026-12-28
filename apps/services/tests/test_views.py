@@ -73,6 +73,31 @@ def test_icon_must_be_one_the_website_can_draw():
     assert "icon" in response.data["error"]["details"]
 
 
+@pytest.mark.parametrize(
+    "icon",
+    [
+        "car-rental",
+        "airport-transfer",
+        "international-licence",
+        "travel-insurance",
+        "sim-internet",
+        "activities-tours",
+        "instant-visa",
+        "free-consultation",
+    ],
+)
+def test_the_illustrated_service_marks_can_be_chosen(icon):
+    """The client's illustrated set for the home page strip — each one has a
+    drawing on the website, so the panel offers it."""
+    response = as_editor().post(
+        "/api/v1/services/",
+        {"name_ar": "خدمة", "name_en": "Service", "icon": icon},
+    )
+
+    assert response.status_code == 201, response.data
+    assert response.data["icon"] == icon
+
+
 def test_a_service_link_must_be_a_path_on_this_site():
     """The website renders it through a localised Link, so an absolute URL
     would come out as /ar/https://example.com."""
