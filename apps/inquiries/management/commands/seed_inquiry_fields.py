@@ -67,13 +67,33 @@ FIELDS = {
             "show_when_key": "trip_type",
             "show_when_value": "Round trip",
         },
+        # Adults, children and infants: three counters in a row, which the
+        # website draws side by side as one headcount. The adults keep the
+        # key "passengers" that the home page search and older enquiries use.
         {
             "key": "passengers",
-            "label_ar": "عدد المسافرين",
-            "label_en": "Passengers",
+            "label_ar": "البالغين",
+            "label_en": "Adults",
             "field_type": "STEPPER",
+            "is_required": True,
             "min_value": 1,
             "max_value": 9,
+        },
+        {
+            "key": "children",
+            "label_ar": "الأطفال (2-11)",
+            "label_en": "Children (2-11)",
+            "field_type": "STEPPER",
+            "min_value": 0,
+            "max_value": 8,
+        },
+        {
+            "key": "infants",
+            "label_ar": "الرضّع (أقل من 2)",
+            "label_en": "Infants (under 2)",
+            "field_type": "STEPPER",
+            "min_value": 0,
+            "max_value": 4,
         },
     ],
     "HOTEL": [
