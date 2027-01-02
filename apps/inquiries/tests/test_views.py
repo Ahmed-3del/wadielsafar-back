@@ -30,6 +30,24 @@ def test_public_can_create_inquiry():
     delay.assert_called_once_with(response.data["id"])
 
 
+def test_a_request_needs_a_phone_but_not_an_email():
+    """A call-back or WhatsApp request from the flight form sends a name and a
+    phone number only."""
+    client = APIClient()
+    with patch("apps.inquiries.services.inquiry_service.sync_inquiry_to_zoho.delay"):
+        response = client.post(
+            "/api/v1/inquiries/",
+            {"name": "Sara", "phone": "+966501234567", "service_type": "FLIGHT"},
+        )
+        missing_phone = client.post(
+            "/api/v1/inquiries/", {"name": "Sara", "service_type": "FLIGHT"}
+        )
+    assert response.status_code == 201
+    assert Inquiry.objects.get(pk=response.data["id"]).email == ""
+    assert missing_phone.status_code == 400
+    assert "phone" in missing_phone.data["error"]["details"]
+
+
 def test_lead_capture_succeeds_when_the_broker_is_unreachable():
     client = APIClient()
     with patch(

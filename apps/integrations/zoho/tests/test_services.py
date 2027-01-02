@@ -42,6 +42,12 @@ def test_build_lead_payload_maps_the_inquiry_to_zoho_lead_fields():
     assert "Looking for a family trip." in payload["Description"]
 
 
+def test_a_lead_without_an_email_leaves_the_field_out():
+    payload = ZohoService.build_lead_payload(InquiryFactory(email=""))
+    assert "Email" not in payload
+    assert payload["Phone"]
+
+
 def test_sync_lead_records_skipped_and_makes_no_http_call_when_unconfigured(zoho_unconfigured):
     inquiry = InquiryFactory()
 

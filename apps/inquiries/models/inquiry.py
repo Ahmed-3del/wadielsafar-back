@@ -7,7 +7,9 @@ from common.validators import phone_validator
 
 class Inquiry(TimeStampedModel):
     name = models.CharField(max_length=150)
-    email = models.EmailField()
+    # Optional: a request made for a call back or a WhatsApp reply needs only a
+    # phone number, and asking for an email there costs requests.
+    email = models.EmailField(blank=True)
     phone = models.CharField(max_length=20, validators=[phone_validator])
     service_type = models.CharField(max_length=20, choices=ServiceTypeChoices.choices)
     # Which of the Services screen's entries this enquiry came through, when it

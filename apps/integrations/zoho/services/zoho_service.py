@@ -24,7 +24,7 @@ class ZohoService:
         if inquiry.message:
             description.extend(["", inquiry.message])
 
-        return {
+        payload = {
             "Last_Name": inquiry.name,
             "Email": inquiry.email,
             "Phone": inquiry.phone,
@@ -32,6 +32,11 @@ class ZohoService:
             "Lead_Source": inquiry.get_source_display(),
             "Description": "\n".join(description),
         }
+        # Email is optional on a request; Zoho refuses an empty string as an
+        # invalid address, so a lead without one leaves the field out.
+        if not inquiry.email:
+            del payload["Email"]
+        return payload
 
     @staticmethod
     def sync_lead(inquiry, attempt: int = 1) -> ZohoSyncLog:
