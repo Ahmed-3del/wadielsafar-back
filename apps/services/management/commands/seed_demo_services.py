@@ -18,19 +18,19 @@ from common.utilities import guard_demo_write
 # fmt: off
 # slug, name_ar, name_en, icon, description_ar, description_en, link, service_type
 #
-# The link is where the tile leads. Blank means the contact form, which is the
-# honest answer for an add-on an agent arranges by hand; the two that have a
-# page of their own point at it.
+# The link is where the tile leads. Blank means the website's own page for the
+# service if it has one (the request pages under /services/, the licence page),
+# and the contact form if not; the visa tile points at the visas section.
 #
 # The service type is the bucket an enquiry for it is filed under. Most of
 # these are add-ons rather than one of the six an enquiry has a column for, so
 # OTHER is the truthful answer there.
 #
-# The ones with no page of their own are also offered on the contact form as a
-# choice of their own, so someone who came for travel insurance picks "Travel
-# insurance" rather than "Other" and an agent can tell the eight apart. The two
-# that lead to /packages and /visas are not: the form already offers Package
-# and Visa, and a second entry saying nearly the same thing is a worse list.
+# The ones with no link are also offered on the contact form as a choice of
+# their own, so someone who came for travel insurance picks "Travel insurance"
+# rather than "Other" and an agent can tell the eight apart. The one that leads
+# to /visas is not: the form already offers Visa, and a second entry saying
+# nearly the same thing is a worse list.
 SERVICES = [
     ("car-rental", "تأجير السيارات", "Car Rental", "car",
      "سيارة في انتظارك عند الوصول، بتأمين وسائق اختياري.",
@@ -49,7 +49,7 @@ SERVICES = [
      "A SIM or data plan that works from the moment you land.", "", "OTHER"),
     ("activities-tours", "حجز الأنشطة والجولات", "Activities & Tours", "ticket",
      "تذاكر ومعالم وجولات محجوزة مسبقًا، بلا طوابير.",
-     "Tickets, attractions and guided tours booked ahead, with no queues.", "/packages", "PACKAGE"),
+     "Tickets, attractions and guided tours booked ahead, with no queues.", "", "OTHER"),
     ("instant-visa", "تأشيرة فورية", "Instant Visa", "passport",
      "التأشيرات الإلكترونية التي تصدر خلال ساعات لا أيام.",
      "The e-visas that come back in hours rather than days.", "/visas", "VISA"),
